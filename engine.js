@@ -167,6 +167,7 @@ function classify(input){
  if(!candidate&&['default','I','II','critical'].includes(r.kind))r.title='Předběžně: '+r.title;
  return r;
 }
-root.CRA={categories,classify,normalizeInputs,modelList,groupIssues,assessmentSummary,auditSections,version:'1.7',checked:'23. 11. 2026'};
+root.CRA={categories,classify,normalizeInputs,modelList,groupIssues,assessmentSummary,auditSections,version:'1.8',checked:'23. 11. 2026'};
 if(typeof module!=='undefined')module.exports=root.CRA;
 })(typeof globalThis!=='undefined'?globalThis:window);
+

@@ -6,3 +6,6 @@
 label,details,.note{font-size:14px}small{font-size:14px}.document-row{border:1px solid var(--line);border-radius:8px;margin:18px 0;padding:16px;min-width:0}.document-row legend{font-weight:650;padding:0 6px}.document-row label{margin:8px 0 16px}.document-row .cols{gap:16px}.document-results{display:grid;gap:12px}.document-result{border:1px solid var(--line);border-radius:7px;padding:14px;overflow-wrap:anywhere;break-inside:avoid}.document-result span{display:block;font-size:14px}.assessment-summary li{overflow-wrap:anywhere}.multiline{white-space:pre-wrap;overflow-wrap:anywhere}.meta{flex-wrap:wrap}select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235b6d78' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 @media(max-width:600px){.actions{flex-wrap:wrap}.result-title{font-size:28px}.document-row .cols{grid-template-columns:1fr}.meta span+span{border:0;padding-left:0}}
 @media print{.document-result{padding:8px}.document-result a{overflow-wrap:anywhere}.assessment-summary{break-inside:auto}}
+
+
+.note li{display:list-item;border:0;padding:4px 0;color:inherit;font-size:inherit}.note ul{padding-left:22px}
