@@ -24,13 +24,13 @@ function addDocument(){
 function syncAssessment(){
  const group=form.elements.assessmentType.value==='group';
  document.querySelector('#group-wrap').hidden=!group;
- for(const name of ['models','groupClassification','groupRegime']){form.elements[name].disabled=!group;form.elements[name].required=group;}
+ for(const name of ['models','groupClassification']){form.elements[name].disabled=!group;form.elements[name].required=group;}
  document.querySelector('#product-label').textContent=group?'Název produktové skupiny':'Název a verze produktu';
  form.elements.product.placeholder=group?'Např. volně programovatelné řídicí systémy HVAC':'Např. řídicí systém / HMI panel / vývojový nástroj, verze…';
  const field=document.querySelector('#rationale-field');
  const slot=document.querySelector(group?'#group-rationale-slot':'#single-rationale-slot');
  if(field.parentElement!==slot)slot.append(field);
- document.querySelector('#rationale-label').textContent=group?'Společné vlastnosti a zdůvodnění klasifikace skupiny (nepovinné)':'Zdůvodnění klasifikace';
+ document.querySelector('#rationale-label').textContent=group?'Společné vlastnosti a zdůvodnění klasifikace skupiny':'Zdůvodnění klasifikace';
  field.querySelector('small').textContent=group?'Popište společný účel a hlavní funkci modelů, dodaný software, rozhraní a návaznost na cloud. Uveďte rozdíly a proč neovlivňují společné zařazení. Text se převezme do výsledku; potvrzení porovnání zvolte v otázce níže.':'Uveďte klíčovou funkci, porovnání technických definic a důvod zařazení. Lze odkázat na konkrétní kapitoly podkladů.';
 }
 function data(){const d=Object.fromEntries(new FormData(form));
@@ -41,12 +41,12 @@ function data(){const d=Object.fromEntries(new FormData(form));
 function sync(){
  if(form.elements.assessmentType)syncAssessment();
  if(form.elements.productType.value!=='software'&&form.elements.cloud.value==='standalone')form.elements.cloud.value='unknown';
- const sw=form.elements.productType.value==='software',hw=form.elements.productType.value==='hardware',foss=form.elements.foss.value==='yes'&&form.elements.productType.value==='software',cloud=['included','optional','standalone'].includes(form.elements.cloud.value);
- for(const [id,on,names] of [['foss-wrap',sw,['foss']],['firmware-wrap',hw,['firmware','hardwareMode']],['foss-doc-wrap',foss,['fossDocumentation']],['cloud-detail-wrap',cloud,['cloudService','cloudResponsibility','cloudDependency']]]){document.querySelector('#'+id).hidden=!on;for(const n of names){form.elements[n].required=on;form.elements[n].disabled=!on;}}
+ const sw=form.elements.productType.value==='software',hw=form.elements.productType.value==='hardware',cloud=['included','optional','standalone'].includes(form.elements.cloud.value);
+ for(const [id,on,names] of [['foss-wrap',sw,['foss']],['firmware-wrap',hw,['firmware','hardwareMode']],['cloud-detail-wrap',cloud,['cloudService','cloudResponsibility','cloudDependency']]]){document.querySelector('#'+id).hidden=!on;for(const n of names){form.elements[n].required=on;form.elements[n].disabled=!on;}}
 const standalone=document.querySelector('#standalone-option');standalone.disabled=!sw;standalone.hidden=!sw;
  if(!sw&&form.elements.cloud.value==='standalone')form.elements.cloud.value='unknown';
  const service=form.elements.cloudService.value.trim();document.querySelector('#cloud-dependency-label').textContent=service?'Přestane bez vzdálené služby „'+service+'“ fungovat některá funkce posuzovaného výrobku?':'Přestane bez výše pojmenované vzdálené služby fungovat některá funkce posuzovaného výrobku?';
- document.querySelector('#modification-wrap').hidden=form.elements.placement.value!=='old';document.querySelector('#exemption-wrap').hidden=form.elements.exemption.value!=='yes';form.elements.exemptionEvidence.required=form.elements.exemption.value==='yes';}
+ document.querySelector('#exemption-wrap').hidden=form.elements.exemption.value!=='yes';form.elements.exemptionEvidence.required=form.elements.exemption.value==='yes';}
 function show(n){page=n;form.hidden=false;result.hidden=true;document.querySelectorAll('.page').forEach((e,i)=>e.hidden=i!==n);document.querySelectorAll('#steps li').forEach((e,i)=>e.classList.toggle('active',i===n));document.querySelector('#back').hidden=n===0;document.querySelector('#next').textContent=n===2?'Zobrazit zařazení →':'Pokračovat →';document.querySelector('#step-caption').textContent=(n+1)+' ze 3 kroků';document.querySelector('#error').textContent='';sync();}
 function validate(){for(const e of document.querySelector(`[data-page="${page}"]`).querySelectorAll('input,select,textarea')){if(!e.disabled&&e.required&&!e.value.trim()){document.querySelector('#error').textContent='Doplňte zvýrazněnou otázku. Pokud odpověď neznáte, zvolte „Nevím“. ';e.focus();return false;}}if(page===0){const issues=CRA.groupIssues(data());if(issues.length){document.querySelector('#error').textContent=issues.join(' ');form.elements.models.focus();return false;}}const cats=page===2?data().categories:[];if(page===2&&form.elements.review.value==='candidate'&&!cats.length){document.querySelector('#error').textContent='Označte alespoň jednu kandidátní kategorii, nebo zvolte neúplnou kontrolu.';form.elements.review.focus();return false;}if(page===2&&form.elements.review.value==='confirmed'&&cats.length>1){document.querySelector('#error').textContent='Pro potvrzený výsledek označte nejvýše jednu kategorii odpovídající jediné základní funkci. Při nejistotě zvolte kandidátní zařazení.';form.elements.review.focus();return false;}return true;}
 const list=items=>'<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
@@ -55,11 +55,11 @@ function invalidateApproval(){
  form.elements.approvalStatus.value='draft';form.elements.approvalConfirmed.checked=false;form.elements.evidenceConfirmed.checked=false;
 }
 function renderRecord(record){
- return `<span class="badge">${esc(record.status)}</span><h2 class="record-title">Záznam klasifikace CRA</h2>${record.sections.map(s=>`<div class="result-block"><h3>${esc(s.title)}</h3>${s.items.map(i=>`<p class="multiline"><strong>${esc(i.label)}: </strong>${esc(i.text)}</p>`).join('')}${s.documents?`<h4>Podklady</h4>${s.documents.length?s.documents.map(d=>`<p class="multiline">${[esc(d.title),d.version?'Revize: '+esc(d.version):'',d.reference?referenceHtml(d.reference):'',d.appliesTo?'Platnost: '+esc(d.appliesTo):''].filter(Boolean).join(' — ')}</p>`).join(''):'<p>V tomto návrhu nebyly podklady uvedeny.</p>'}<h4>Otevřené otázky</h4>${s.issues.length?list(s.issues):'<p>Ze zadaných odpovědí nejsou evidovány otevřené otázky bránící závěru.</p>'}`:''}${s.refs.length?`<p>${s.refs.map(x=>link(x.url,esc(x.label))).join(' · ')}</p>`:''}</div>`).join('')}`;
+ return `<h2 class="record-title">Záznam klasifikace CRA</h2>${record.sections.map(s=>`<div class="result-block"><h3>${esc(s.title)}</h3>${s.items.map(i=>`<p class="multiline"><strong>${esc(i.label)}: </strong>${esc(i.text)}</p>`).join('')}${s.documents?s.documents.map(d=>`<p class="multiline">${[esc(d.title),d.version?'Revize: '+esc(d.version):'',d.reference?referenceHtml(d.reference):'',d.appliesTo?'Platnost: '+esc(d.appliesTo):''].filter(Boolean).join(' — ')}</p>`).join(''):''}${s.issues?(s.issues.length?list(s.issues):'<p>Žádné nevyřešené otázky ze zadaných odpovědí.</p>'):''}${s.refs.length?`<p>${s.refs.map(x=>link(x.url,esc(x.label))).join(' · ')}</p>`:''}</div>`).join('')}`;
 }
 function render(){
  const a=data(),r=CRA.classify(a),record=CRA_REPORT.build(a,r);
- last={schemaVersion:3,assessment:r.assessment,version:CRA.version,legalReview:CRA.checked,generatedAt:new Date().toISOString(),inputs:a,result:r,record};
+ last={schemaVersion:4,version:CRA.version,generatedAt:new Date().toISOString(),inputs:a,result:r,record};
  form.hidden=true;result.hidden=false;document.querySelectorAll('#steps li').forEach((e,i)=>e.classList.toggle('active',i===3));
  result.innerHTML=renderRecord(record)+`<div class="actions"><button id="edit" type="button" class="secondary">← Upravit vstupy</button><button id="export" type="button" class="secondary">Export JSON ↓</button><button id="docx" type="button">Export DOCX ↓</button></div>`;
  document.querySelector('#edit').onclick=()=>show(2);
@@ -79,3 +79,29 @@ window.addEventListener('beforeprint',()=>{printDetails=[...result.querySelector
 window.addEventListener('afterprint',()=>{for(const [e,open] of printDetails)e.open=open;printDetails=[];});
 
 
+
+
+// Older JSON uses only recognized inputs. Stored results and removed fields are ignored.
+document.querySelector('#import').onclick=()=>document.querySelector('#import-file').click();
+document.querySelector('#import-file').onchange=async e=>{
+ const status=document.querySelector('#import-status'),file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>2*1024*1024)throw new Error('JSON je příliš velký (maximum 2 MB).');
+  const a=CRA.importInputs(JSON.parse(await file.text()));
+  form.reset();document.querySelector('#documents').replaceChildren();documentNumber=0;
+  for(const [key,value] of Object.entries(a)){
+   if(['documents','categories','models'].includes(key))continue;
+   const el=form.elements.namedItem(key);if(!el)continue;
+   if(el.type==='checkbox')el.checked=value==='on';else el.value=value;
+  }
+  form.elements.models.value=(a.models||[]).join('\n');
+  const unknown=a.categories.filter(id=>!CRA.categories.some(c=>c.id===id));
+  if(unknown.length){form.elements.review.value='unknown';form.elements.evidence.value=[a.evidence,'Import obsahoval neznámou kategorii. Znovu proveďte porovnání příloh III a IV.'].filter(Boolean).join('\n');}
+  for(const el of form.querySelectorAll('[name="categories"]'))el.checked=a.categories.includes(el.value);
+  for(const doc of a.documents){const row=addDocument();for(const el of row.querySelectorAll('[data-doc]'))el.value=doc[el.dataset.doc]||'';}
+  if(!a.documents.length)addDocument();
+  invalidateApproval();last=null;show(0);
+  status.textContent='Vstupy načteny. Výsledek se přepočítá z aktuálních pravidel; interní schválení potvrďte znovu.';
+ }catch(error){status.textContent='JSON se nepodařilo načíst: '+error.message;}
+ finally{e.target.value='';}
+};
