@@ -1,22 +1,16 @@
-# CRA klasifikátor 1.8
-
-Samostatná statická aplikace pro předběžnou klasifikaci produktů a produktových skupin.
+# CRA klasifikátor 1.9
 
 Web: https://rihazz.github.io/cra-calculator/
 
-Veškeré vyhodnocení a exporty JSON a DOCX probíhají v prohlížeči. Aplikace nepotřebuje účet, API klíč, externí běhovou službu ani sestavení. Údaje formuláře se neodesílají na server a po obnovení stránky se smažou. Právní odkazy se otevírají pouze na žádost uživatele.
+Samostatná statická aplikace. Vyhodnocení a exporty DOCX a JSON běží v prohlížeči bez API klíče, externí běhové služby a bez odesílání formuláře na server. Po obnovení stránky se vstupy smažou. GitHub Pages publikuje kořen větve `main` bez sestavení.
 
-## Verze 1.8
+## Verze 1.9
 
-- Rozlišení pevného firmware a volně programovatelného zařízení.
-- Upřesnění zavaděče, systémové/servisní aplikace a dodaného uživatelského programu.
-- Společné vlastnosti a zdůvodnění přímo pod seznamem modelů, bez duplicitního pole.
-- Srozumitelnější otázka na uvedení na trh a podstatné změny.
-- Nápověda k výjimkám podle čl. 2 CRA s příklady.
-- Nativní DOCX s celým výsledkem a odkazy, místo tlačítka pro PDF.
+- Šestidílný záznam: identifikace; účel a rozsah; působnost; kategorie a zdůvodnění; časová použitelnost a postup shody; podklady a schválení.
+- Jednotný seznam podkladů a konkrétní otevřené otázky, bez výpisu technických proměnných v DOCX.
+- Relevantní právní odkazy, bez obecných seznamů povinností výrobce.
+- Přechodný režim starších kusů bez podstatné změny oddělen od postupu shody pro případ jeho uplatnění.
+- Výchozí stav návrhu; výslovné interní schválení s osobou, datem, podklady a kontrolou neuzavřených vstupů. Změna vstupů ruší potvrzení. Nejde o elektronický podpis ani automatické prokázání shody.
+- Úplné vstupy a původní technický výsledek zůstávají v JSON.
 
-Klasifikační pravidla a datum právní rešerše z verze 1.7 zůstávají zachovány. Výstup je předběžné posouzení podle zadaných odpovědí.
-
-## Publikování
-
-GitHub Pages publikuje soubory z kořene větve `main`. Žádný build ani instalace závislostí nejsou potřeba.
+Klasifikační jádro se oproti verzi 1.8 mění pouze číslem verze. Úpravy záznamu jsou v `report.js`; obrazovka a DOCX používají stejný obsah. Datum právní rešerše klasifikačních pravidel zůstává zachováno.

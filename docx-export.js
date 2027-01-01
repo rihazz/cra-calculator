@@ -35,13 +35,13 @@ function create(result,assessment){
  const paragraph=(content,style='Normal')=>'<w:p><w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>'+content+'</w:p>';
  function walk(node){
   if(node.nodeType===3)return node.textContent.trim()?paragraph(run(node.textContent)):'';
-  if(node.nodeType!==1||node.classList.contains('actions')||['BUTTON','SCRIPT','STYLE'].includes(node.tagName))return '';
+  if(node.nodeType!==1||(node.classList.contains('actions')||node.classList.contains('record-title'))||['BUTTON','SCRIPT','STYLE'].includes(node.tagName))return '';
   const tag=node.tagName;
-  if(['H1','H2','H3','P','LI','SUMMARY'].includes(tag))return paragraph(inline(node),tag==='H1'||tag==='H2'?'Heading1':tag==='H3'||tag==='SUMMARY'?'Heading2':'Normal');
+  if(['H1','H2','H3','H4','P','LI','SUMMARY'].includes(tag))return paragraph(inline(node),tag==='H1'||tag==='H2'||tag==='H3'?'Heading1':tag==='H4'||tag==='SUMMARY'?'Heading2':'Normal');
   if(['SPAN','STRONG','A'].includes(tag))return paragraph(inline(node));
   return [...node.childNodes].map(walk).join('');
  }
- const body=paragraph(run('CRA – předběžné posouzení'),'Title')+paragraph(run('Verze '+assessment.version+'; vytvořeno '+new Date(assessment.generatedAt).toLocaleString('cs-CZ')))+[...result.childNodes].map(walk).join('');
+ const body=paragraph(run('Záznam klasifikace CRA'),'Title')+paragraph(run('Vytvořeno kalkulačkou CRA, verze '+assessment.version))+[...result.childNodes].map(walk).join('');
  const prefix='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
  const files={
   '[Content_Types].xml':prefix+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
@@ -55,3 +55,4 @@ function create(result,assessment){
 function download(result,assessment){const blob=create(result,assessment),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cra-posouzeni-'+new Date().toISOString().slice(0,10)+'.docx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 root.CRA_DOCX={create,download};
 })(typeof window!=='undefined'?window:globalThis);
+

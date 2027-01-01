@@ -9,3 +9,6 @@ label,details,.note{font-size:14px}small{font-size:14px}.document-row{border:1px
 
 
 .note li{display:list-item;border:0;padding:4px 0;color:inherit;font-size:inherit}.note ul{padding-left:22px}
+
+
+.approval-controls{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}.approval-controls input[type=checkbox]{accent-color:var(--green)}.result-block h4{font-size:15px;margin:18px 0 8px}
