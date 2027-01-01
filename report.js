@@ -9,8 +9,8 @@ function build(input,result){
  const docs=a.documents.filter((d,i,all)=>all.findIndex(x=>JSON.stringify(x)===JSON.stringify(d))===i);
  const gaps=[...r.openQuestions];
  for(const [key,label] of [['manufacturer','výrobce'],['recordVersion','verze záznamu'],['recordDate','datum záznamu'],['preparedBy','zpracovatel'],['approvedBy','schvalující osoba'],['approvedDate','datum schválení']])if(!a[key])gaps.push('Pro schválení chybí: '+label+'.');
- if(a.productType==='hardware'&&!a.hwVersion)gaps.push('Pro schválení vymezte zahrnuté HW verze.');
- if((a.productType==='software'||a.firmware!=='none')&&!a.fwVersion)gaps.push('Pro schválení vymezte zahrnuté SW/FW verze.');
+ if(a.productType==='hardware'&&!a.hwVersion&&!a.variantScope)gaps.push('Pro schválení vymezte zahrnuté HW verze.');
+ if((a.productType==='software'||a.firmware!=='none')&&!a.fwVersion&&!a.variantScope)gaps.push('Pro schválení vymezte zahrnuté SW/FW verze.');
  if(!docs.some(d=>d.title||d.reference))gaps.push('Pro schválení uveďte podklad rozhodujících závěrů.');
  if(a.evidenceConfirmed!=='on')gaps.push('Pro schválení potvrďte doložení rozhodujících závěrů.');
  if(a.approvalConfirmed!=='on')gaps.push('Chybí výslovné potvrzení interního schválení za výrobce.');
@@ -25,7 +25,8 @@ function build(input,result){
  const put=(n,label,value)=>{if(clean(value))sections[n-1].items.push({label,text:clean(value)});};
  put(1,a.assessmentType==='group'?'Produktová skupina':'Výrobek',a.product);
  put(1,'Zahrnuté modely',a.assessmentType==='group'?a.models.join('\n'):'');
- for(const [key,label] of [['manufacturer','Výrobce'],['hwVersion','HW verze'],['fwVersion','SW/FW verze'],['recordVersion','Verze záznamu'],['recordDate','Datum záznamu'],['preparedBy','Zpracovatel'],['purpose','Účel a hranice dodávky'],['firmwareDetails','Dodaný software'],['integratorBoundary','Aplikace integrátora']])put(1,label,a[key]);
+ for(const [key,label] of [['manufacturer','Výrobce'],['hwVersion','HW verze'],['fwVersion','SW/FW verze'],['recordVersion','Verze záznamu'],['recordDate','Datum záznamu'],['purpose','Účel a hranice dodávky'],['firmwareDetails','Dodaný software'],['integratorBoundary','Aplikace integrátora']])put(1,label,a[key]);
+ put(1,'Rozsah HW a SW/FW variant',a.variantScope);
  if(a.cloud!=='none')put(1,'Vzdálená služba',[a.cloudService,r.cloud].filter(Boolean).join(' — '));
  put(2,'Závěr',({in:'Spadá do působnosti CRA.',out:'Mimo působnost CRA.',unknown:'Působnost CRA není určena.'})[r.scope]+' '+r.scopeReason);
  put(3,'Kategorie',(r.confidence==='preliminary'?'Předběžně: ':'')+r.title);
@@ -38,9 +39,11 @@ function build(input,result){
  if(r.scope!=='out')sections[4].refs.push(law(7,'CRA čl. 7 a příloha III'),law(8,'CRA čl. 8 a příloha IV'),{label:'Nařízení (EU) 2025/2392 — technické definice, přílohy I–II',url:'https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32025R2392'},{label:'Pokyny Komise C/2026/6013, oddíl 6.1 — nezávazný výklad základní funkce',url:'https://eur-lex.europa.eu/eli/C/2026/6013/oj'});
  if(a.foss==='yes'&&a.market==='no')sections[4].refs.push({label:'CRA bod odůvodnění 18 — nekomerční FOSS',url:'https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32024R2847'});
  sections[5].issues=unique(a.approvalStatus==='approved'&&!approved?gaps:r.openQuestions);
+ put(6,'Zpracoval',a.preparedBy);
  put(6,'Stav interního schválení',status);
  if(approved){put(6,'Schválil za výrobce',a.approvedBy);put(6,'Datum interního schválení',a.approvedDate);}
  return {version:CRA.version,confidence:r.confidence,status,approved,sections};
 }
 root.CRA_REPORT={build};
 })(typeof window!=='undefined'?window:globalThis);
+

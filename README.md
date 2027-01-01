@@ -1,4 +1,4 @@
-# CRA klasifikátor 2.0
+# CRA klasifikátor 2.1
 
 Web: https://rihazz.github.io/cra-calculator/
 
@@ -27,3 +27,10 @@ Test prohlížeče vyžaduje Node.js, balíček `playwright` a Chromium:
 Volitelné proměnné: `CHROMIUM_PATH` (cesta k prohlížeči), `CRA_URL` (test nasazené stránky), `CRA_ARTIFACTS` (adresář dočasných exportů a snímků).
 
 Scénář AMiNi5D vychází z manuálu `amini5d_g_cz_104.pdf`, kap. 1–2, 10–11, a upřesnění zadavatele o nezávislosti na DataDock. Ověřuje popsané provedení, nikoli libovolné budoucí varianty nebo aplikace integrátorů. Zahrnuje průchod formulářem, stažení obou exportů, import starého JSON, chybějící rozhodující údaje, vynětí z působnosti, skupiny, odkazy a escapování vstupů.
+
+
+## Úpravy 2.1
+- Společné vymezení HW/FW variant alternativně ke konkrétním verzím.
+- Přesnější vysvětlení vyloučení nezávislé vzdálené služby.
+- Datum a interní umístění podkladů v záznamu i exportech.
+- Zpracovatel soustředěn se schvalovatelem, datem a stavem v části interního schválení.

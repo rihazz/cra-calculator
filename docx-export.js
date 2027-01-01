@@ -56,3 +56,4 @@ function download(result,assessment){const blob=create(result,assessment),url=UR
 root.CRA_DOCX={create,download};
 })(typeof window!=='undefined'?window:globalThis);
 
+

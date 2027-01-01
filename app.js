@@ -17,7 +17,7 @@ function formatAnswer(value){return value&&typeof value==='object'?JSON.stringif
 let documentNumber=0;
 function addDocument(){
  const n=++documentNumber,row=document.createElement('fieldset');row.className='document-row';
- row.innerHTML=`<legend>Dokument ${n}</legend><div class="cols"><label>Název / označení<input name="document_${n}_title" data-doc="title" maxlength="500" placeholder="Např. BRS, TS, návod, matice kategorií"></label><label>Verze / revize<input name="document_${n}_version" data-doc="version" maxlength="200" placeholder="Např. 104, kap. 1.2"></label></div><label>Odkaz nebo cesta k dokumentu<input name="document_${n}_reference" data-doc="reference" maxlength="2000" placeholder="https://… nebo interní cesta / ID dokumentu"><small>Webové odkazy HTTP/HTTPS budou ve výsledku klikací. Interní cesty a ID zůstanou jako text.</small></label><label>Platí pro<input name="document_${n}_appliesTo" data-doc="appliesTo" maxlength="1000" placeholder="Celý posuzovaný rozsah, nebo konkrétní modely"></label><button type="button" class="textbutton remove-document" aria-label="Odebrat dokument ${n}">Odebrat dokument</button>`;
+ row.innerHTML=`<legend>Dokument ${n}</legend><div class="cols"><label>Název / označení<input name="document_${n}_title" data-doc="title" maxlength="500" placeholder="Např. BRS, TS, návod, matice kategorií"></label><label>Verze / revize<input name="document_${n}_version" data-doc="version" maxlength="200" placeholder="Např. 104, kap. 1.2"></label></div><label>Datum dokumentu<input name="document_${n}_date" data-doc="date" type="date"></label><label>Umístění / interní identifikace dokumentu<input name="document_${n}_reference" data-doc="reference" maxlength="2000" placeholder="Interní úložiště dokumentace / cesta / ID; případně https://…"><small>Webové odkazy HTTP/HTTPS budou ve výsledku klikací. Interní cesty a ID zůstanou jako text.</small></label><label>Platí pro<input name="document_${n}_appliesTo" data-doc="appliesTo" maxlength="1000" placeholder="Celý posuzovaný rozsah, nebo konkrétní modely"></label><button type="button" class="textbutton remove-document" aria-label="Odebrat dokument ${n}">Odebrat dokument</button>`;
  row.querySelector('.remove-document').onclick=()=>{row.remove();invalidateApproval();document.querySelector('#add-document').focus();};
  document.querySelector('#documents').append(row);return row;
 }
@@ -55,7 +55,7 @@ function invalidateApproval(){
  form.elements.approvalStatus.value='draft';form.elements.approvalConfirmed.checked=false;form.elements.evidenceConfirmed.checked=false;
 }
 function renderRecord(record){
- return `<h2 class="record-title">Záznam klasifikace CRA</h2>${record.sections.map(s=>`<div class="result-block"><h3>${esc(s.title)}</h3>${s.items.map(i=>`<p class="multiline"><strong>${esc(i.label)}: </strong>${esc(i.text)}</p>`).join('')}${s.documents?s.documents.map(d=>`<p class="multiline">${[esc(d.title),d.version?'Revize: '+esc(d.version):'',d.reference?referenceHtml(d.reference):'',d.appliesTo?'Platnost: '+esc(d.appliesTo):''].filter(Boolean).join(' — ')}</p>`).join(''):''}${s.issues?(s.issues.length?list(s.issues):'<p>Žádné nevyřešené otázky ze zadaných odpovědí.</p>'):''}${s.refs.length?`<p>${s.refs.map(x=>link(x.url,esc(x.label))).join(' · ')}</p>`:''}</div>`).join('')}`;
+ return `<h2 class="record-title">Záznam klasifikace CRA</h2>${record.sections.map(s=>`<div class="result-block"><h3>${esc(s.title)}</h3>${s.items.map(i=>`<p class="multiline"><strong>${esc(i.label)}: </strong>${esc(i.text)}</p>`).join('')}${s.documents?s.documents.map(d=>`<p class="multiline">${[esc(d.title),d.version?'Revize: '+esc(d.version):'',d.date?'Datum: '+esc(d.date):'',d.reference?'Umístění: '+referenceHtml(d.reference):'',d.appliesTo?'Platnost: '+esc(d.appliesTo):''].filter(Boolean).join(' — ')}</p>`).join(''):''}${s.issues?(s.issues.length?list(s.issues):'<p>Žádné nevyřešené otázky ze zadaných odpovědí.</p>'):''}${s.refs.length?`<p>${s.refs.map(x=>link(x.url,esc(x.label))).join(' · ')}</p>`:''}</div>`).join('')}`;
 }
 function render(){
  const a=data(),r=CRA.classify(a),record=CRA_REPORT.build(a,r);
@@ -105,3 +105,4 @@ document.querySelector('#import-file').onchange=async e=>{
  }catch(error){status.textContent='JSON se nepodařilo načíst: '+error.message;}
  finally{e.target.value='';}
 };
+

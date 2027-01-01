@@ -29,14 +29,14 @@ const categoryExamples={"I-1": ["Produkt určený ke správě identit, ověřov�
 for(const c of categories){[c.applies,c.notEnough]=categoryExamples[c.id];}
 
 const text=value=>typeof value==='string'?value.trim():'';
-const fields=['assessmentType','product','manufacturer','hwVersion','fwVersion','recordVersion','recordDate','preparedBy','groupClassification','productType','hardwareMode','firmware','firmwareDetails','purpose','integratorBoundary','foss','market','connection','cloud','cloudService','cloudResponsibility','cloudDependency','exemption','exemptionEvidence','mainFunction','category_reason','review','evidence','approvalStatus','approvedBy','approvedDate','approvalConfirmed','evidenceConfirmed'];
+const fields=['assessmentType','product','manufacturer','hwVersion','fwVersion','variantScope','recordVersion','recordDate','preparedBy','groupClassification','productType','hardwareMode','firmware','firmwareDetails','purpose','integratorBoundary','foss','market','connection','cloud','cloudService','cloudResponsibility','cloudDependency','exemption','exemptionEvidence','mainFunction','category_reason','review','evidence','approvalStatus','approvedBy','approvedDate','approvalConfirmed','evidenceConfirmed'];
 function modelList(value){return (Array.isArray(value)?value:typeof value==='string'?value.split(/\r?\n/):[]).map(text).filter(Boolean);}
 function normalizeInputs(input){
  if(!input||typeof input!=='object'||Array.isArray(input))input={};
  const a=Object.fromEntries(fields.filter(k=>typeof input[k]==='string').map(k=>[k,text(input[k])]));
  a.assessmentType=a.assessmentType==='group'?'group':'product';
  if(a.assessmentType==='group')a.models=modelList(input.models);else delete a.groupClassification;
- a.documents=(Array.isArray(input.documents)?input.documents:[]).filter(d=>d&&typeof d==='object'&&!Array.isArray(d)).map(d=>Object.fromEntries(['title','version','reference','appliesTo'].map(k=>[k,text(d[k])]))).filter(d=>Object.values(d).some(Boolean));
+ a.documents=(Array.isArray(input.documents)?input.documents:[]).filter(d=>d&&typeof d==='object'&&!Array.isArray(d)).map(d=>Object.fromEntries(['title','version','date','reference','appliesTo'].map(k=>[k,text(d[k])]))).filter(d=>Object.values(d).some(Boolean));
  // Only retained evidence is migrated; obsolete decisions/results are never used.
  for(const id of ['product','scope','cloud','category'])if(text(input[id+'_source']))a.documents.push({title:text(input[id+'_source']),version:text(input[id+'_version']),reference:'',appliesTo:''});
  a.categories=[...new Set((Array.isArray(input.categories)?input.categories:[]).filter(v=>typeof v==='string'))];
@@ -64,7 +64,7 @@ function classify(input){
  let cloud='';
  if(a.cloud==='none')cloud='Výrobek nepoužívá vzdálené zpracování.';
  else if(cloudIncluded)cloud='Vzdálené zpracování je součástí výrobku: software vzniká na odpovědnost výrobce a jeho absence brání alespoň jedné funkci.';
- else if(cloudExcluded)cloud='Služba je mimo hranice výrobku: '+(a.cloudDependency==='no'?'bez služby zůstávají dostupné všechny funkce výrobku.':'software služby nevzniká na odpovědnost výrobce.');
+ else if(cloudExcluded)cloud='Služba je mimo hranice výrobku: '+(a.cloudDependency==='no'?'její nepřítomnost nebrání posuzovanému výrobku v plnění žádné z jeho funkcí (CRA čl. 3 bod 2).':'software služby nevzniká na odpovědnost výrobce.');
  else scopeIssues.push('Není určeno zahrnutí vzdáleného zpracování: ověřte odpovědnost za vývoj služby a závislost funkcí výrobku (čl. 3 bod 2).');
  if(cloudActive&&!a.cloudService)scopeIssues.push('Chybí název a účel posuzované vzdálené služby.');
  if(a.cloud==='standalone'&&a.productType!=='software')scopeIssues.push('Samostatný SaaS nelze zvolit pro hardwarový výrobek.');
@@ -115,6 +115,7 @@ function importInputs(payload){
  a.approvalStatus='draft';delete a.approvalConfirmed;delete a.evidenceConfirmed;
  return a;
 }
-root.CRA={categories,classify,normalizeInputs,modelList,groupIssues,assessmentSummary,importInputs,version:'2.0',checked:'1. 1. 2027'};
+root.CRA={categories,classify,normalizeInputs,modelList,groupIssues,assessmentSummary,importInputs,version:'2.1',checked:'1. 1. 2027'};
 if(typeof module!=='undefined')module.exports=root.CRA;
 })(typeof globalThis!=='undefined'?globalThis:window);
+
